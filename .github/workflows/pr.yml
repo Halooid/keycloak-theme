@@ -1,0 +1,45 @@
+name: PR
+
+on:
+  pull_request:
+    branches: [develop, 'release/**']
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    name: PR title (Conventional Commits)
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  theme:
+    name: Build theme
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20 # same as the Dockerfile's builder stage
+          cache: npm
+      - run: npm ci
+      # Keycloakify packages the theme with Maven, which the runner image provides.
+      - run: npm run build-keycloak-theme
+
+  image:
+    name: Build Keycloak image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The canopy local stack builds this image from a pinned commit, so it must keep building.
+      - run: docker build --tag keycloak-theme:pr .

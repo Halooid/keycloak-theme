@@ -1,0 +1,23 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommits", ":semanticCommitTypeAll(chore)", ":semanticCommitScope(deps)"],
+  "baseBranches": ["develop"],
+  "schedule": ["before 6am on monday"],
+  "minimumReleaseAge": "14 days",
+  "packageRules": [
+    {
+      "description": "Group minor and patch updates per ecosystem, weekly.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "{{manager}} minor and patch"
+    },
+    {
+      "description": "Major updates get their own PRs.",
+      "matchUpdateTypes": ["major"],
+      "groupName": null
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "schedule": ["at any time"],
+    "minimumReleaseAge": null
+  }
+}
